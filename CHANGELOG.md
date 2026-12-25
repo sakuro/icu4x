@@ -1,5 +1,9 @@
 ## [Unreleased]
 
+### Fixed
+
+- Fix the native extension failing to build on Ruby 4.1 by updating `rb-sys` to 0.9.130
+
 ## [0.11.2] - 2026-05-18
 
 ### Fixed
