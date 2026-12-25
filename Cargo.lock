@@ -417,6 +417,7 @@ dependencies = [
  "icu_provider_source",
  "jiff",
  "magnus",
+ "rb-sys",
  "tinystr",
  "writeable",
 ]

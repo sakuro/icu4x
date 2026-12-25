@@ -9,6 +9,8 @@ crate-type = ["cdylib"]
 
 [dependencies]
 magnus = "0.8"
+# rb-sys has no Rust stable API for Ruby 4.1 yet; this compiles the C implementation instead
+rb-sys = { version = "0.9.130", default-features = false, features = ["stable-api-compiled-fallback"] }
 writeable = "0.6"
 icu_locale = "2.2"
 icu_provider = "2.2"
