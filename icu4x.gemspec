@@ -45,5 +45,5 @@ Gem::Specification.new do |spec|
 
   spec.add_dependency "bigdecimal", ">= 3.1", "< 5"
   spec.add_dependency "dry-configurable", "~> 1.3"
-  spec.add_dependency "rb_sys", "~> 0.9", ">= 0.9.124"
+  spec.add_dependency "rb_sys", "~> 0.9", ">= 0.9.128"
 end
