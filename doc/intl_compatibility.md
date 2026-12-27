@@ -71,6 +71,8 @@ formatter.format(Time.utc(2025, 12, 28))  # => "二〇二五年一二月二八�
 | `maximum_fraction_digits` | Integer |
 | `rounding_mode` | `:ceil`, `:floor`, `:expand`, `:trunc`, `:half_ceil`, `:half_floor`, `:half_expand`, `:half_trunc`, `:half_even` |
 
+Unlike `Intl.NumberFormat`, `style: :currency` rejects `minimum_fraction_digits`, `maximum_fraction_digits` and `rounding_mode`; ICU4X applies those of the currency.
+
 ### Supported Methods
 
 - `format(number)` - Format a number value

@@ -83,6 +83,13 @@ RSpec.describe ICU4X::NumberFormat do
           .to raise_error(ArgumentError, /currency must be a valid 3-letter ISO 4217 code/)
       end
 
+      {minimum_fraction_digits: 2, maximum_fraction_digits: 2, rounding_mode: :half_expand}.each do |option, value|
+        it "raises ArgumentError when #{option} is given with style: :currency" do
+          expect { ICU4X::NumberFormat.new(locale, :provider => provider, :style => :currency, :currency => "USD", option => value) }
+            .to raise_error(ArgumentError, /#{option} is not supported when style is :currency/)
+        end
+      end
+
       it "raises ArgumentError when minimum_integer_digits is negative" do
         expect { ICU4X::NumberFormat.new(locale, provider:, minimum_integer_digits: -1) }
           .to raise_error(ArgumentError, /minimum_integer_digits must be non-negative/)
@@ -197,11 +204,15 @@ RSpec.describe ICU4X::NumberFormat do
       end
 
       it "formats integers" do
-        expect(formatter.format(100)).to eq("$100")
+        expect(formatter.format(100)).to eq("$100.00")
       end
 
       it "formats negative amounts" do
-        expect(formatter.format(-50)).to eq("-$50")
+        expect(formatter.format(-50)).to eq("-$50.00")
+      end
+
+      it "rounds to the fraction digits of the currency" do
+        expect(formatter.format(1.239)).to eq("$1.24")
       end
     end
 
@@ -210,7 +221,7 @@ RSpec.describe ICU4X::NumberFormat do
       let(:formatter) { ICU4X::NumberFormat.new(ICU4X::Locale.parse("ja-JP"), provider:, style: :currency, currency: "JPY") }
 
       it "formats with yen sign and no decimal places" do
-        expect(formatter.format(1234)).to eq("￥1,234")
+        expect(formatter.format(1234.56)).to eq("￥1,235")
       end
     end
 

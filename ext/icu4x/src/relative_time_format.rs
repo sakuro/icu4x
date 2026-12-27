@@ -147,7 +147,7 @@ impl RelativeTimeFormat {
 
         // Build formatter options
         let mut options = RelativeTimeFormatterOptions::default();
-        options.numeric = numeric.to_icu_numeric();
+        options.numeric = Some(numeric.to_icu_numeric());
         let prefs: RelativeTimeFormatterPreferences = (&icu_locale).into();
 
         // Create formatters for all units based on style

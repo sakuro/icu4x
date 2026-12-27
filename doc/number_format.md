@@ -78,6 +78,8 @@ nf = ICU4X::NumberFormat.new(
 )
 ```
 
+The fraction digits and rounding follow the currency (USD: `$1.50`, JPY: `￥2`), as in ICU4X. This differs from `Intl.NumberFormat`: `minimum_fraction_digits`, `maximum_fraction_digits` and `rounding_mode` raise `ArgumentError` with `style: :currency`.
+
 #### Digit Control
 
 ```ruby
@@ -281,7 +283,7 @@ parts.map(&:value).join
 
 ### Limitations
 
-For `style: :percent` and `style: :currency`, the current ICU4X experimental formatters do not provide part annotations. These styles return a single `:literal` part containing the entire formatted string.
+The current ICU4X experimental percent and currency formatters do not annotate all parts. `style: :percent` returns a single `:literal` part, and `style: :currency` returns the currency symbol as `:literal`.
 
 ```ruby
 # Percent style - returns single literal part
@@ -289,9 +291,14 @@ nf = ICU4X::NumberFormat.new(locale, provider: provider, style: :percent)
 nf.format_to_parts(0.25)
 # => [#<ICU4X::FormattedPart type=:literal value="25%">]
 
-# Currency style - returns single literal part
+# Currency style - the symbol is a literal part
 nf = ICU4X::NumberFormat.new(locale, provider: provider, style: :currency, currency: "USD")
 nf.format_to_parts(100)
-# => [#<ICU4X::FormattedPart type=:literal value="$100">]
+# => [
+#   #<ICU4X::FormattedPart type=:literal value="$">,
+#   #<ICU4X::FormattedPart type=:integer value="100">,
+#   #<ICU4X::FormattedPart type=:decimal value=".">,
+#   #<ICU4X::FormattedPart type=:fraction value="00">
+# ]
 ```
 

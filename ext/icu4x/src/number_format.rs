@@ -5,7 +5,7 @@ use fixed_decimal::{Decimal, SignedRoundingMode, UnsignedRoundingMode};
 use icu::decimal::options::{DecimalFormatterOptions, GroupingStrategy};
 use icu::decimal::parts as decimal_parts;
 use icu::decimal::{DecimalFormatter, DecimalFormatterPreferences};
-use icu::experimental::dimension::currency::CurrencyCode;
+use icu::experimental::dimension::currency::CurrencyType;
 use icu::experimental::dimension::currency::formatter::{
     CurrencyFormatter, CurrencyFormatterPreferences,
 };
@@ -17,7 +17,6 @@ use icu::experimental::dimension::percent::options::PercentFormatterOptions;
 use icu_provider::buf::AsDeserializingBufferProvider;
 use icu4x_macros::RubySymbol;
 use magnus::{Error, RArray, RHash, RModule, Ruby, TryConvert, Value, function, method, prelude::*};
-use tinystr::TinyAsciiStr;
 use writeable::{Part, Writeable};
 
 /// The style of number formatting
@@ -67,7 +66,7 @@ impl RoundingMode {
 enum FormatterKind {
     Decimal(DecimalFormatter),
     Percent(PercentFormatter<DecimalFormatter>),
-    Currency(CurrencyFormatter, CurrencyCode),
+    Currency(CurrencyFormatter<DecimalFormatter>),
 }
 
 /// Convert ICU4X decimal Part to Ruby symbol name
@@ -178,8 +177,24 @@ impl NumberFormat {
             &kwargs,
             "rounding_mode",
             RoundingMode::from_ruby_symbol,
-        )?
-        .unwrap_or_default();
+        )?;
+
+        // ICU4X always applies the fraction digits and rounding of the currency,
+        // so these options could not be honored.
+        if style == Style::Currency {
+            let unsupported = [
+                ("minimum_fraction_digits", minimum_fraction_digits.is_some()),
+                ("maximum_fraction_digits", maximum_fraction_digits.is_some()),
+                ("rounding_mode", rounding_mode.is_some()),
+            ];
+            if let Some((name, _)) = unsupported.iter().find(|(_, given)| *given) {
+                return Err(Error::new(
+                    ruby.exception_arg_error(),
+                    format!("{} is not supported when style is :currency", name),
+                ));
+            }
+        }
+        let rounding_mode = rounding_mode.unwrap_or_default();
 
         // Get the error exception class
         let error_class = helpers::get_exception_class(ruby, "ICU4X::Error");
@@ -229,7 +244,7 @@ impl NumberFormat {
             }
             Style::Currency => {
                 let currency = currency_str.as_ref().unwrap();
-                let currency_tiny: TinyAsciiStr<3> = currency.parse().map_err(|_| {
+                let currency_code = CurrencyType::try_from_str(currency).map_err(|_| {
                     Error::new(
                         ruby.exception_arg_error(),
                         format!(
@@ -238,18 +253,18 @@ impl NumberFormat {
                         ),
                     )
                 })?;
-                let currency_code = CurrencyCode(currency_tiny);
                 let prefs: CurrencyFormatterPreferences = (&icu_locale).into();
                 let currency_options = CurrencyFormatterOptions::default();
-                let formatter = CurrencyFormatter::try_new_unstable(
+                let formatter = CurrencyFormatter::try_new_symbol_unstable(
                     &dp.inner.as_deserializing(),
                     prefs,
+                    currency_code,
                     currency_options,
                 )
                 .map_err(|e| {
                     Error::new(error_class, format!("Failed to create NumberFormat: {}", e))
                 })?;
-                FormatterKind::Currency(formatter, currency_code)
+                FormatterKind::Currency(formatter)
             }
         };
 
@@ -297,9 +312,9 @@ impl NumberFormat {
         let formatted = match &self.inner {
             FormatterKind::Decimal(formatter) => formatter.format(&decimal).to_string(),
             FormatterKind::Percent(formatter) => formatter.format(&decimal).to_string(),
-            FormatterKind::Currency(formatter, currency_code) => formatter
-                .format_fixed_decimal(&decimal, currency_code)
-                .to_string(),
+            FormatterKind::Currency(formatter) => {
+                formatter.format_fixed_decimal(&decimal).to_string()
+            }
         };
         Ok(formatted)
     }
@@ -329,9 +344,9 @@ impl NumberFormat {
                     .write_to_parts(&mut collector)
                     .map_err(|e| Error::new(ruby.exception_runtime_error(), format!("{}", e)))?;
             }
-            FormatterKind::Currency(formatter, currency_code) => {
+            FormatterKind::Currency(formatter) => {
                 formatter
-                    .format_fixed_decimal(&decimal, currency_code)
+                    .format_fixed_decimal(&decimal)
                     .write_to_parts(&mut collector)
                     .map_err(|e| Error::new(ruby.exception_runtime_error(), format!("{}", e)))?;
             }

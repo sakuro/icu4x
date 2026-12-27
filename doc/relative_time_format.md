@@ -179,16 +179,18 @@ Break down formatted output into typed parts.
 
 | Type | Description | Example |
 |------|-------------|---------|
-| `:literal` | The entire formatted string | "3 days ago" |
-
-NOTE: The current ICU4X experimental RelativeTimeFormatter does not provide separate part annotations for the numeric value. The entire formatted string is returned as a single `:literal` part.
+| `:integer` | The number | "3" |
+| `:literal` | Surrounding text, or the entire string when it has no number | " days ago", "yesterday" |
 
 ### Example
 
 ```ruby
 rtf = ICU4X::RelativeTimeFormat.new(locale, provider: provider)
 parts = rtf.format_to_parts(-3, :day)
-# => [#<ICU4X::FormattedPart type=:literal value="3 days ago">]
+# => [
+#   #<ICU4X::FormattedPart type=:integer value="3">,
+#   #<ICU4X::FormattedPart type=:literal value=" days ago">
+# ]
 
 # Reconstruct the formatted string
 parts.map(&:value).join  # => "3 days ago"
