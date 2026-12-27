@@ -316,21 +316,18 @@ RSpec.describe ICU4X::RelativeTimeFormat do
       expect(parts).to all(be_a(ICU4X::FormattedPart))
     end
 
-    # NOTE: ICU4X experimental RelativeTimeFormatter does not provide separate
-    # part annotations for the numeric value. The entire formatted string is
-    # returned as a single :literal part.
-    it "returns literal part for past time" do
+    it "separates the number from the text for past time" do
       parts = rtf.format_to_parts(-3, :day)
 
-      expect(parts.map(&:type)).to eq([:literal])
-      expect(parts.map(&:value)).to eq(["3 days ago"])
+      expect(parts.map(&:type)).to eq(%i[integer literal])
+      expect(parts.map(&:value)).to eq(["3", " days ago"])
     end
 
-    it "returns literal part for future time" do
+    it "separates the number from the text for future time" do
       parts = rtf.format_to_parts(2, :hour)
 
-      expect(parts.map(&:type)).to eq([:literal])
-      expect(parts.map(&:value)).to eq(["in 2 hours"])
+      expect(parts.map(&:type)).to eq(%i[literal integer literal])
+      expect(parts.map(&:value)).to eq(["in ", "2", " hours"])
     end
 
     it "can reconstruct formatted string from parts" do
@@ -365,11 +362,11 @@ RSpec.describe ICU4X::RelativeTimeFormat do
         expect(parts.map(&:value)).to eq(["tomorrow"])
       end
 
-      it "returns single literal part for larger values" do
+      it "separates the number from the text for larger values" do
         parts = rtf.format_to_parts(-2, :day)
 
-        expect(parts.map(&:type)).to eq([:literal])
-        expect(parts.map(&:value)).to eq(["2 days ago"])
+        expect(parts.map(&:type)).to eq(%i[integer literal])
+        expect(parts.map(&:value)).to eq(["2", " days ago"])
       end
     end
 

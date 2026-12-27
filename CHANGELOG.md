@@ -3,6 +3,11 @@
 ### Changed
 
 - Update `jiff` to 1.1
+- Update ICU4X crates to 2.4
+- **Breaking:** Data blobs generated with earlier versions no longer work and must be regenerated
+- **Breaking:** `NumberFormat` with `style: :currency` now uses the fraction digits and rounding of the currency (e.g. `$1.50`, `￥1,235`)
+- **Breaking:** `NumberFormat` with `style: :currency` raises `ArgumentError` for `minimum_fraction_digits`, `maximum_fraction_digits` and `rounding_mode`
+- `RelativeTimeFormat#format_to_parts` returns the number as a separate `:integer` part
 
 ### Fixed
 
