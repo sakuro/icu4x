@@ -1,5 +1,9 @@
 ## [Unreleased]
 
+### Changed
+
+- Update `jiff` to 1.1
+
 ### Fixed
 
 - Fix the native extension failing to build on Ruby 4.1 by updating `rb-sys` to 0.9.130 and `magnus` to 0.8.5
