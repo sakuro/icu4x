@@ -1,5 +1,7 @@
 ## [Unreleased]
 
+## [0.12.0] - 2026-12-27
+
 ### Changed
 
 - Update `jiff` to 1.1
