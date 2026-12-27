@@ -738,7 +738,7 @@ impl DateTimeFormat {
             (JiffTimeZone::UTC, "UTC".to_owned())
         };
 
-        let zoned = timestamp.to_zoned(jiff_tz);
+        let zoned = timestamp.to_zoned_datetime(jiff_tz);
         let dt = zoned.datetime();
 
         let iso_date = Date::try_new_iso(dt.year() as i32, dt.month() as u8, dt.day() as u8)

@@ -22,5 +22,5 @@ icu_provider_adapters = "2.2"
 icu = { version = "2.2", features = ["unstable"] }
 fixed_decimal = "0.7"
 tinystr = "0.8"
-jiff = "0.2"
+jiff = "1.1"
 icu4x_macros = { path = "../icu4x_macros" }
